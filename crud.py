@@ -1,6 +1,7 @@
 from models import engine, Book, Author, Member, Borrowing
 from sqlalchemy.orm import Session
 from datetime import date
+from sqlalchemy.exc import IntegrityError
 
 
 # ──────────────────────────────────────────
@@ -8,16 +9,39 @@ from datetime import date
 # ──────────────────────────────────────────
 
 def add_book(title: str, isbn: str, year_published: int = None,
-             available_copies: int = 1):
+             available_copies: int = 1, author_ids: list[int] = None):
     """Add a new book to the database. Returns the created Book object."""
-    # TODO: open a Session, create a Book, add + commit, return it
-    pass
+    with Session(engine, expire_on_commit=False) as session:
+        authors = []
+        for author_id in author_ids or []:
+            author = session.get(Author, author_id)
+            if author is None:
+                raise ValueError(f"No author found with ID {author_id}")
+            authors.append(author)
+            
+        book = Book(
+            title=title,
+            isbn=isbn,
+            year_published=year_published,
+            available_copies=available_copies,
+            authors=authors,
+        )
+        session.add(book)
+        try:
+            session.commit()
+        except IntegrityError:
+            session.rollback()
+            raise ValueError(f"A book with ISBN {isbn} already exists")
+        return book
 
 
 def add_author(name: str, bio: str = None):
     """Add a new author. Returns the created Author object."""
-    # TODO: implement
-    pass
+    with Session(engine, expire_on_commit=False) as session:
+        author = Author(name=name, bio=bio)
+        session.add(author)
+        session.commit()
+        return author
 
 
 def add_member(name: str, email: str):
@@ -25,8 +49,15 @@ def add_member(name: str, email: str):
     Register a new member with today's date as membership_date.
     Returns the created Member object.
     """
-    # TODO: implement
-    pass
+    with Session(engine, expire_on_commit=False) as session:
+        member = Member(name=name, email=email)
+        session.add(member)
+        try:
+            session.commit()
+        except IntegrityError:
+            session.rollback()
+            raise ValueError(f"A member with email {email} already exists")
+        return member
 
 
 def checkout_book(book_id: int, member_id: int):
@@ -117,3 +148,4 @@ def delete_member(member_id: int):
     """
     # TODO: implement
     pass
+
