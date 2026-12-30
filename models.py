@@ -1,8 +1,10 @@
 from sqlalchemy import create_engine, String, Integer, ForeignKey, Table, Column, Date
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, Session
 from datetime import date
+from pathlib import Path
 
-engine = create_engine("sqlite:///library.db", echo=False)
+DB_PATH = Path(__file__).wiht_name("libray.db")
+engine = create_engine("sqlite:///{DB_PATH}", echo=False)
 
 class Base(DeclarativeBase):
     pass
