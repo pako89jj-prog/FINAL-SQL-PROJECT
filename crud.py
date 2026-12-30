@@ -87,6 +87,10 @@ def checkout_book(book_id: int, member_id: int):
 # ──────────────────────────────────────────
 # READ
 # ──────────────────────────────────────────
+def list_authors():
+    """Return a list of all Author objects."""
+    with Session(engine) as session:
+        return session.scalars(select(Author)).all()
 
 def list_books():
     """Return a list of all Book objects."""

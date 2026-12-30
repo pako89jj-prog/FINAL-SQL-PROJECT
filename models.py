@@ -3,8 +3,8 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship,
 from datetime import date
 from pathlib import Path
 
-DB_PATH = Path(__file__).wiht_name("libray.db")
-engine = create_engine("sqlite:///{DB_PATH}", echo=False)
+DB_PATH = Path(__file__).with_name("libray.db")
+engine = create_engine(f"sqlite:///{DB_PATH}", echo=False)
 
 class Base(DeclarativeBase):
     pass

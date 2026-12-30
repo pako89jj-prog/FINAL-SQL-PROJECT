@@ -2,28 +2,74 @@ from models import init_db
 from crud import (
     add_book, add_author, add_member, checkout_book, return_book,
     list_books, search_books_by_title, find_books_by_author,
-    list_member_borrowings, list_overdue_books,
+    list_member_borrowings, list_overdue_books, list_authors
 )
 
+def ask_text(prompt: str) -> str:
+    """keep asking until the user types something."""
+    while True:
+        value = input(prompt).strip()
+        if value:
+            return value
+        print("This filed can't be empty.")
+        
+def ask_int(prompt: str) -> int:
+    """Keep asking until hte user types a whole number."""
+    while True:
+        try:
+            return int(input(prompt).strip())
+        except ValueError:
+            print("Please enter a whole number.")
 
 def handle_add_book():
     """Prompt for book details and add to the database."""
-    # TODO: Use input() to collect title, isbn, year_published, available_copies
-    # TODO: Call add_book() and print a confirmation message
-    pass
+    title = ask_text("Title: ")
+    isbn = ask_text("ISBN: ")
+    
+    year = input("Year published (Enter to skip): ").strip()
+    while year and not year.isdecimal():
+        year = input("Enter a whole number, or press Enter: ").strip()
+        
+    copies = ask_int("Available copies: ")
+    while copies < 0:
+        copies = ask_int("Copies can't be negative: ")
+        
+    for author in list_authors():
+        print(f"ID {author.id}: {author.name}")
+    author_id = ask_int("Author ID: ")
+    
+    try:
+        book = add_book(title, isbn, int(year) if year else None,
+                        copies, author_ids=[author_id])
+        print(f"Added {book.title} (book ID {book.id})")
+    except ValueError as error:
+        print(error)
 
 
 def handle_add_member():
     """Prompt for member details and register in the database."""
-    # TODO: Use input() to collect name and email
-    # TODO: Call add_member() and print a confirmation message
-    pass
+    name = ask_text("Name: ")
+    email = ask_text("Email: ")
+    while "@" not in email:
+        email = ask_text("Please enter a valid email: ")
+        
+    try:
+        member = add_member(name, email)
+        print(f"Added {member.name} (member ID {member.id})")
+    except ValueError as error:
+        print(error)
 
 
 def handle_search_books():
     """Prompt for a search term and display matching books."""
-    # TODO: Prompt for a title keyword, call search_books_by_title(), print results
-    pass
+    title = ask_text("Title: ")
+    books = search_books_by_title(title=title)
+    if not books:
+        print("No books found.")
+        return
+            
+    for book in books:
+        print(f"ID {book.id}: {book.title} ({book.available_copies} available)")   
 
 
 def handle_checkout():
