@@ -197,8 +197,17 @@ def delete_book(book_id: int):
     Delete a book from the database.
     Raises ValueError if the book has any active (unreturned) borrowings.
     """
-    # TODO: implement
-    pass
+    with Session(engine) as session:
+        book = session.get(Book, book_id)
+        if book is None:
+            raise ValueError(f"No book found with ID {book_id}")
+        
+        for borrowing in book.borrowings:
+            if borrowing.return_date is None:
+                raise ValueError(f"{book.title} is currently borrowed")
+            
+        session.delete(book)
+        session.commit()
 
 
 def delete_member(member_id: int):
@@ -206,26 +215,15 @@ def delete_member(member_id: int):
     Delete a member from the database.
     Raises ValueError if the member has any active (unreturned) borrowings.
     """
-    # TODO: implement
-    pass
-
-if __name__ == "__main__":
-    from models import init_db
-    init_db()
-    book = add_book("Test Book", "111")
-    first = add_member("First", "first@example.com")
-    add_member("Second", "second@example.com")
-    loan = checkout_book(book.id, first.id)
-    
-    return_book(loan.id)
-    print(list_books()[0].available_copies)
-    try:
-        return_book(loan.id)
-    except ValueError as error:
-        print(error)
+    with Session(engine) as session:
+        member = session.get(Member, member_id)
+        if member is None:
+            raise ValueError(f"No member found with ID {member_id}")
         
-    print(update_member_email(first.id, "new@example.com").email)
-    try:
-        update_member_email(first.id, "second@example.com")
-    except ValueError as error:
-        print(error)
+        for borrowing in member.borrowings:
+            if borrowing.return_date is None:
+                raise ValueError(f"{member.name} still has a borrowed book")
+            
+        session.delete(member)
+        session.commit()
+

@@ -36,7 +36,9 @@ class Member(Base):
     email: Mapped[str] = mapped_column(String(100), unique=True)
     membership_date: Mapped[date] = mapped_column(Date, default=date.today)
     
-    borrowings: Mapped[list["Borrowing"]] = relationship(back_populates="member")
+    borrowings: Mapped[list["Borrowing"]] = relationship(
+        back_populates="member", cascade="all, delete-orphan"
+        )
     
 class Book(Base):
     """A book in the library's collection."""
@@ -51,7 +53,9 @@ class Book(Base):
     authors: Mapped[list["Author"]] = relationship(
         secondary=book_authors, back_populates="books"
     )
-    borrowings: Mapped[list["Borrowing"]] = relationship(back_populates="book")
+    borrowings: Mapped[list["Borrowing"]] = relationship(
+        back_populates="book", cascade="all, delete-orphan"
+        )
     
 class Borrowing(Base):
     """A list of borrowed books with dates."""
