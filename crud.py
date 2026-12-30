@@ -159,14 +159,33 @@ def return_book(borrowing_id: int):
     Sets return_date to today and increments book.available_copies by 1.
     Raises ValueError if the borrowing is not found or already returned.
     """
-    # TODO: implement
-    pass
+    with Session(engine, expire_on_commit=False) as session:
+        borrowing = session.get(Borrowing, borrowing_id)
+        if borrowing is None:
+            raise ValueError(f"No book found with ID {borrowing_id}")
+        if borrowing.return_date is not None:
+            raise ValueError("This book has already been returned")
+        
+        borrowing.return_date = date.today()
+        borrowing.book.available_copies += 1
+        session.commit()
+        return borrowing
 
 
 def update_member_email(member_id: int, new_email: str):
     """Update the email address for a member. Returns the updated Member object."""
-    # TODO: implement
-    pass
+    with Session(engine, expire_on_commit=False) as session:
+        member = session.get(Member, member_id)
+        if member is None:
+            raise ValueError(F"No member found with ID {member_id}")
+        member.email = new_email
+        try:
+            session.commit()
+        except IntegrityError:
+            session.rollback()
+            raise ValueError(f"The eamil {new_email} is already in use")
+        return member
+            
 
 
 # ──────────────────────────────────────────
@@ -193,14 +212,20 @@ def delete_member(member_id: int):
 if __name__ == "__main__":
     from models import init_db
     init_db()
-    author = add_author("Test Author")
-    book = add_book("Test Book", "111", author_ids=[author.id])
-    member = add_member("Test Member", "test@example.com")
-    checkout_book(book.id, member.id)
+    book = add_book("Test Book", "111")
+    first = add_member("First", "first@example.com")
+    add_member("Second", "second@example.com")
+    loan = checkout_book(book.id, first.id)
     
-    print([b.title for b in list_books()])
-    print([b.title for b in search_books_by_title("test")])
-    print([b.title for b in find_books_by_author("author")])
-    print([x.book.title for x in list_member_borrowings(member.id)])
-    print(list_overdue_books())
-    print([x.member.name for x in list_overdue_books(days=-1)])
+    return_book(loan.id)
+    print(list_books()[0].available_copies)
+    try:
+        return_book(loan.id)
+    except ValueError as error:
+        print(error)
+        
+    print(update_member_email(first.id, "new@example.com").email)
+    try:
+        update_member_email(first.id, "second@example.com")
+    except ValueError as error:
+        print(error)
