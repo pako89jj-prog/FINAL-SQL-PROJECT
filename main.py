@@ -111,8 +111,13 @@ def handle_member_borrowings():
 
 def handle_overdue():
     """Display all overdue borrowings."""
-    # TODO: Call list_overdue_books() and print results
-    pass
+    loans = list_overdue_books()
+    if not loans:
+        print("No overdue books.")
+        return
+    for loan in loans:
+        print(f"{loan.book.title} - borrowed by {loan.member.name} on {loan.checkout_date}")
+
 
 
 def main():
