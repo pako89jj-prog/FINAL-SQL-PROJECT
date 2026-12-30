@@ -67,8 +67,20 @@ def checkout_book(book_id: int, member_id: int):
     Raises ValueError if available_copies == 0.
     Returns the created Borrowing object.
     """
-    # TODO: implement
-    pass
+    with Session(engine, expire_on_commit=False) as session:
+        book = session.get(Book, book_id)
+        if book is None:
+            raise ValueError(f"No book found with ID {book_id}")
+        member = session.get(Member, member_id)
+        if member is None:
+            raise ValueError(f"No member found with ID {member_id}")
+        if book.available_copies == 0:
+            raise ValueError(f"No copies of {book.title} are available")
+        book.available_copies -= 1 
+        borrowing = Borrowing(book_id=book_id, member_id=member_id)
+        session.add(borrowing)
+        session.commit()
+        return borrowing
 
 
 # ──────────────────────────────────────────
