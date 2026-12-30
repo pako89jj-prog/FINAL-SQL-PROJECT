@@ -1,6 +1,7 @@
 from models import engine, Book, Author, Member, Borrowing
-from sqlalchemy.orm import Session
-from datetime import date
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
+from datetime import date, timedelta
 from sqlalchemy.exc import IntegrityError
 
 
@@ -89,26 +90,45 @@ def checkout_book(book_id: int, member_id: int):
 
 def list_books():
     """Return a list of all Book objects."""
-    # TODO: implement
-    pass
+    with Session(engine) as session:
+        stmt = select(Book).options(selectinload(Book.authors))
+        return session.scalars(stmt).all()
 
 
 def search_books_by_title(title: str):
     """Return books whose title contains the given string (case-insensitive)."""
-    # TODO: implement
-    pass
+    with Session(engine) as session:
+        stmt = ( 
+        select(Book)
+        .options(selectinload(Book.authors))
+        .where(Book.title.ilike(f"%{title}%"))
+        )
+        return session.scalars(stmt).all()
 
 
 def find_books_by_author(author_name: str):
     """Return all books associated with an author whose name contains author_name."""
-    # TODO: implement
-    pass
+    with Session(engine) as session:
+        stmt = (
+            select(Book)
+            .options(selectinload(Book.authors))
+            .where(Book.authors.any(Author.name.ilike(f"%{author_name}%")))
+        )
+        return session.scalars(stmt).all()
 
 
 def list_member_borrowings(member_id: int):
     """Return all active (unreturned) Borrowing objects for the given member."""
-    # TODO: implement
-    pass
+    with Session(engine) as session:
+        stmt = (
+            select(Borrowing)
+            .options(selectinload(Borrowing.book))
+            .where(
+                Borrowing.member_id == member_id,
+                Borrowing.return_date.is_(None),
+            )
+        )
+        return session.scalars(stmt).all()
 
 
 def list_overdue_books(days: int = 14):
@@ -116,8 +136,17 @@ def list_overdue_books(days: int = 14):
     Return Borrowing objects where return_date is NULL and
     checkout_date is more than `days` days ago.
     """
-    # TODO: implement
-    pass
+    with Session(engine) as session:
+        cutoff = date.today() - timedelta(days=days)
+        stmt = (
+            select(Borrowing)
+            .options(selectinload(Borrowing.book), selectinload(Borrowing.member))
+            .where(
+                Borrowing.return_date.is_(None),
+                Borrowing.checkout_date < cutoff,
+            )
+        )
+        return session.scalars(stmt).all()
 
 
 # ──────────────────────────────────────────
@@ -161,3 +190,17 @@ def delete_member(member_id: int):
     # TODO: implement
     pass
 
+if __name__ == "__main__":
+    from models import init_db
+    init_db()
+    author = add_author("Test Author")
+    book = add_book("Test Book", "111", author_ids=[author.id])
+    member = add_member("Test Member", "test@example.com")
+    checkout_book(book.id, member.id)
+    
+    print([b.title for b in list_books()])
+    print([b.title for b in search_books_by_title("test")])
+    print([b.title for b in find_books_by_author("author")])
+    print([x.book.title for x in list_member_borrowings(member.id)])
+    print(list_overdue_books())
+    print([x.member.name for x in list_overdue_books(days=-1)])
