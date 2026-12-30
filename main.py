@@ -74,22 +74,39 @@ def handle_search_books():
 
 def handle_checkout():
     """Prompt for book ID and member ID, then check out the book."""
-    # TODO: Show available books (call list_books())
-    # TODO: Prompt for book_id and member_id
-    # TODO: Call checkout_book() and handle ValueError (book not available)
-    pass
+    for book in list_books():
+        if book.available_copies > 0:
+            print(f"ID {book.id}: {book.title} ({book.available_copies} available)")
+            
+    book_id = ask_int("Book ID: ")
+    member_id = ask_int("Member ID: ")
+    
+    try:
+        loan = checkout_book(book_id, member_id)
+        print(f"Checked out. Your borrowing ID is {loan.id}")
+    except ValueError as error:
+        print(error)
+    
 
 
 def handle_return():
     """Prompt for a borrowing ID and return the book."""
-    # TODO: Prompt for borrowing_id, call return_book(), print confirmation
-    pass
-
+    borrowing_id = ask_int("Borrow ID: ")
+    try:
+        loan = return_book(borrowing_id)
+        print(f"Returned {loan.book.id}")
+    except ValueError as error:
+        print(error)
 
 def handle_member_borrowings():
     """Display all active borrowings for a member."""
-    # TODO: Prompt for member_id, call list_member_borrowings(), print results
-    pass
+    member_id = ask_int("Member ID: ")
+    loans = list_member_borrowings(member_id)
+    if not loans:
+        print("No current borrowings. ")
+        return
+    for loan in loans:
+        print(f"Borrowing ID {loan.id}: {loan.book.title} (checked out {loan.checkout_date})")
 
 
 def handle_overdue():
