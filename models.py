@@ -3,7 +3,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship,
 from datetime import date
 from pathlib import Path
 
-DB_PATH = Path(__file__).with_name("libray.db")
+DB_PATH = Path(__file__).with_name("library.db")
 engine = create_engine(f"sqlite:///{DB_PATH}", echo=False)
 
 class Base(DeclarativeBase):
