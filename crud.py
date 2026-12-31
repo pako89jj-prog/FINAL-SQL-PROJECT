@@ -187,7 +187,7 @@ def update_member_email(member_id: int, new_email: str):
             session.commit()
         except IntegrityError:
             session.rollback()
-            raise ValueError(f"The eamil {new_email} is already in use")
+            raise ValueError(f"The email {new_email} is already in use")
         return member
             
 

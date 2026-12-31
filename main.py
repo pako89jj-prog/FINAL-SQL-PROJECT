@@ -2,7 +2,8 @@ from models import init_db
 from crud import (
     add_book, add_author, add_member, checkout_book, return_book,
     list_books, search_books_by_title, find_books_by_author,
-    list_member_borrowings, list_overdue_books, list_authors
+    list_member_borrowings, list_overdue_books, list_authors,
+    update_member_email
 )
 
 def ask_text(prompt: str) -> str:
@@ -165,6 +166,8 @@ def main():
             handle_list_books()
         elif choice == "11":
             handle_find_by_author()
+        elif choice == "12":
+            handle_update_email()
         else:
             print("Invalid choice. Please enter 1-14.")
             
@@ -198,6 +201,19 @@ def handle_find_by_author():
     
     for book in books:
         print(f"ID {book.id}: {book.title} ({book.available_copies} available)")
+        
+def handle_update_email():
+    """Prompt for a member ID and new email, then update it."""
+    member_id = ask_int("Member ID: ")
+    new_email = ask_text("Member email: ")
+    while "@" not in new_email:
+        new_email = ask_text("Please include @ in the email: ")
+        
+    try:
+        member = update_member_email(member_id, new_email)
+        print(f"Updated {member.id}'s email to {member.email}")
+    except ValueError as error:
+        print(error)
 
 if __name__ == "__main__":
     main()
