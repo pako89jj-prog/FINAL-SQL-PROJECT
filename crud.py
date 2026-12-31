@@ -1,5 +1,5 @@
 from models import engine, Book, Author, Member, Borrowing
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session, selectinload
 from datetime import date, timedelta
 from sqlalchemy.exc import IntegrityError
@@ -151,7 +151,18 @@ def list_overdue_books(days: int = 14):
             )
         )
         return session.scalars(stmt).all()
-
+    
+def most_popular_books(limit: int = 5):
+    """Return (title, times borrowed) for the most borrowed books."""
+    with Session(engine) as session:
+        stmt = (
+            select(Book.title, func.count(Borrowing.id))
+            .join(Book.borrowings)
+            .group_by(Book.id)
+            .order_by(func.count(Borrowing.id).desc(), Book.title)
+            .limit(limit)
+        )
+        return session.execute(stmt).all()
 
 # ──────────────────────────────────────────
 # UPDATE

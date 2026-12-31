@@ -3,7 +3,7 @@ from crud import (
     add_book, add_author, add_member, checkout_book, return_book,
     list_books, search_books_by_title, find_books_by_author,
     list_member_borrowings, list_overdue_books, list_authors,
-    update_member_email, delete_book, delete_member
+    update_member_email, delete_book, delete_member, most_popular_books
 )
 
 def ask_text(prompt: str) -> str:
@@ -118,6 +118,17 @@ def handle_overdue():
         return
     for loan in loans:
         print(f"{loan.book.title} - borrowed by {loan.member.name} on {loan.checkout_date}")
+        
+def handle_report():
+    """Display the most borrowed books."""
+    results = most_popular_books()
+    if not results:
+        print("No borrowings yet.")
+        return
+    
+    print("\nMost popular books")
+    for title, times in results:
+        print(f"{title}: borrowed {times} time(s)")
 
 
 
@@ -140,8 +151,9 @@ def main():
         print("12. Update a member's email")
         print("13. Remove a book")
         print("14. Remove a member")
+        print("15. Most popular books report")
 
-        choice = input("\nChoose an option (1-14): ").strip()
+        choice = input("\nChoose an option (1-15): ").strip()
 
         if choice == "1":
             handle_add_book()
@@ -172,8 +184,10 @@ def main():
             handle_delete_book()
         elif choice == "14":
             handle_delete_member()
+        elif choice == "15":
+            handle_report()
         else:
-            print("Invalid choice. Please enter 1-14.")
+            print("Invalid choice. Please enter 1-15.")
             
         input("\nPress Enter to continue...")
 
