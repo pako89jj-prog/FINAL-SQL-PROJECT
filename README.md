@@ -68,7 +68,7 @@ Choose a number from the menu and follow the prompts.
 - A loan is overdue if it is unreturned and more than 14 days old.
 - Books on loan and members with active loans can't be removed.
 - Removing a book or member also removes their returned loan history.
-
+- A book with 0 available copies can't be checked out.
 ## Testing
 
 Tested manually from the menu, including unknown IDs, duplicate
