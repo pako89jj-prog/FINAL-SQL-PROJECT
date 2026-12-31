@@ -61,6 +61,9 @@ Choose a number from the menu and follow the prompts.
 - **Members:** add (2), update email (12), remove (14)
 - **Borrowing:** check out (4), return (5), view a member's loans (6), view overdue (7)
 - **Other:** add an author (9), exit (8)
+- **Reports:** most popular books (15), export borrowing history to CSV (16)
+
+Overdue detection and these two reports are extras beyond the requirements.
 
 ## Design Decisions
 

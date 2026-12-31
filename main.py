@@ -1,9 +1,12 @@
+from pathlib import Path
+import pandas as pd
 from models import init_db
 from crud import (
     add_book, add_author, add_member, checkout_book, return_book,
     list_books, search_books_by_title, find_books_by_author,
     list_member_borrowings, list_overdue_books, list_authors,
-    update_member_email, delete_book, delete_member, most_popular_books
+    update_member_email, delete_book, delete_member, most_popular_books,
+    borrowing_history
 )
 
 def ask_text(prompt: str) -> str:
@@ -129,6 +132,29 @@ def handle_report():
     print("\nMost popular books")
     for title, times in results:
         print(f"{title}: borrowed {times} time(s)")
+        
+def handle_export():
+    """Export the borrowing history to a CSV file."""
+    rows = [
+        {
+            "borrowing_id": loan.id,
+            "book": loan.book.title,
+            "member": loan.member.name,
+            "checkout_date": loan.checkout_date,
+            "return_date": loan.return_date,
+        }
+        for loan in borrowing_history()
+    ]
+    if not rows:
+        print("No borrowings to export.")
+        return
+    
+    path = Path(__file__).with_name("borrowing_history.csv")
+    try:
+        pd.DataFrame(rows).to_csv(path, index=False)
+        print(f"Exported {len(rows)} borrowings to {path.name}")
+    except PermissionError:
+        print("Couldn't save. Close the CSV file and try again.")
 
 
 
@@ -152,8 +178,9 @@ def main():
         print("13. Remove a book")
         print("14. Remove a member")
         print("15. Most popular books report")
+        print("16. Export borrowing history to CSV")
 
-        choice = input("\nChoose an option (1-15): ").strip()
+        choice = input("\nChoose an option (1-16): ").strip()
 
         if choice == "1":
             handle_add_book()
@@ -186,8 +213,10 @@ def main():
             handle_delete_member()
         elif choice == "15":
             handle_report()
+        elif choice == "16":
+            handle_export()
         else:
-            print("Invalid choice. Please enter 1-15.")
+            print("Invalid choice. Please enter 1-16.")
             
         input("\nPress Enter to continue...")
 

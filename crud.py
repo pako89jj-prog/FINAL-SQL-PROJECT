@@ -163,6 +163,16 @@ def most_popular_books(limit: int = 5):
             .limit(limit)
         )
         return session.execute(stmt).all()
+    
+def borrowing_history():
+    """Return every borrowing with its book and member, oldest first."""
+    with Session(engine) as session:
+        stmt = (
+            select(Borrowing)
+            .options(selectinload(Borrowing.book), selectinload(Borrowing.member))
+            .order_by(Borrowing.checkout_date)
+        )
+        return session.scalars(stmt).all()
 
 # ──────────────────────────────────────────
 # UPDATE
