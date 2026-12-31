@@ -3,7 +3,7 @@ from crud import (
     add_book, add_author, add_member, checkout_book, return_book,
     list_books, search_books_by_title, find_books_by_author,
     list_member_borrowings, list_overdue_books, list_authors,
-    update_member_email
+    update_member_email, delete_book, delete_member
 )
 
 def ask_text(prompt: str) -> str:
@@ -168,6 +168,10 @@ def main():
             handle_find_by_author()
         elif choice == "12":
             handle_update_email()
+        elif choice == "13":
+            handle_delete_book()
+        elif choice == "14":
+            handle_delete_member()
         else:
             print("Invalid choice. Please enter 1-14.")
             
@@ -212,6 +216,27 @@ def handle_update_email():
     try:
         member = update_member_email(member_id, new_email)
         print(f"Updated {member.id}'s email to {member.email}")
+    except ValueError as error:
+        print(error)
+        
+def handle_delete_book():
+    """Prompt for a book ID and remove the book."""
+    for book in list_books():
+        print(f"ID {book.id}: {book.title}")
+        
+    book_id = ask_int("Book ID to remove: ")
+    try:
+        delete_book(book_id)
+        print("Book removed.")
+    except ValueError as error:
+        print(error)
+        
+def handle_delete_member():
+    """Prompt for member and remove the member."""
+    member_id = ask_int("Member ID to remove: ")
+    try:
+        delete_member(member_id)
+        print("Member removed")
     except ValueError as error:
         print(error)
 
