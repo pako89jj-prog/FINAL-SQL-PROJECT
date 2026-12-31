@@ -223,7 +223,7 @@ def main():
 def handle_add_author():
     """Prompt for author details and add them to the database."""
     name = ask_text("Name: ")
-    bio = input("Bio (Enter to skip): ").stip()
+    bio = input("Bio (Enter to skip): ").strip()
     author = add_author(name, bio or None)
     print(f"Added {author.name} (author ID {author.id})")
     
