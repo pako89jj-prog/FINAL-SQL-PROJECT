@@ -133,8 +133,14 @@ def main():
         print("6. View member's borrowings")
         print("7. View overdue books")
         print("8. Exit")
+        print("9. Add an author")
+        print("10. List all books")
+        print("11. Find books by author")
+        print("12. Update a member's email")
+        print("13. Remove a book")
+        print("14. Remove a member")
 
-        choice = input("\nChoose an option (1-8): ").strip()
+        choice = input("\nChoose an option (1-14): ").strip()
 
         if choice == "1":
             handle_add_book()
@@ -153,9 +159,45 @@ def main():
         elif choice == "8":
             print("Goodbye!")
             break
+        elif choice == "9":
+            handle_add_author()
+        elif choice == "10":
+            handle_list_books()
+        elif choice == "11":
+            handle_find_by_author()
         else:
-            print("Invalid choice. Please enter 1-8.")
+            print("Invalid choice. Please enter 1-14.")
+            
+        input("\nPress Enter to continue...")
 
+def handle_add_author():
+    """Prompt for author details and add them to the database."""
+    name = ask_text("Name: ")
+    bio = input("Bio (Enter to skip): ").stip()
+    author = add_author(name, bio or None)
+    print(f"Added {author.name} (author ID {author.id})")
+    
+def handle_list_books():
+    """Display every book with its authors and available copies."""
+    books = list_books()
+    if not books:
+        print("No books found.")
+        return
+    
+    for book in books:
+        names = ", ".join(author.name for author in book.authors)
+        print(f"ID {book.id}: {book.title} by {names} ({book.available_copies} available)")
+        
+def handle_find_by_author():
+    """Prompt for an author name and display their books."""
+    name = ask_text("Author name: ")
+    books = find_books_by_author(name)
+    if not books:
+        print("No books found for that author.")
+        return
+    
+    for book in books:
+        print(f"ID {book.id}: {book.title} ({book.available_copies} available)")
 
 if __name__ == "__main__":
     main()
